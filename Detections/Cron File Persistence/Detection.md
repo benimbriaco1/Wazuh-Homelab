@@ -36,10 +36,26 @@ To detect this activity, I first set edited the local Wazuh agent configuration 
 
 And after that, alerts start to show in the Wazuh dahsboard
 <img width="3444" height="1600" alt="image" src="https://github.com/user-attachments/assets/41f43095-f16b-4f17-8f85-e9360655135e" />  
+<img width="1672" height="266" alt="image" src="https://github.com/user-attachments/assets/60bb4f95-a0e5-4be2-966b-9dac2997cf1b" />
 
-From there, I can make a detection based on the addition of suspicious cron jobs to the /var/spool/cron/crontabs/<username> directory:
+
+From there, I can make a detection based on the addition of suspicious cron jobs to the /var/spool/cron/crontabs/<username> directory:  
+```
+<group name="syscheck, ossec, syscheck_entry_modified">
+  <rule id="100005" level="11">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">^/var/spool/cron/crontabs/.+</field>
+    <field name="changed_content" type="pcre2">(echo|ssh|&gt;&gt;|tmp|\.sh)</field>
+    <description>Ben - Crontab file: $(file) altered.</description>
+  </rule>
+</group>
+```
+I used: https://documentation.wazuh.com/current/user-manual/capabilities/malware-detection/fim-threat-detection-rules.html as a reference. The rule above matches id 550 (integrity checksum changed) relating to a file in the /var/spool/cron/crontabs/ directory, with changed content containing signals such as "ssh" and "echo". \&gt; is used to display ">" in XML, so two of them together looks for the ">>" string which can be used for appending.  
+<img width="3438" height="72" alt="image" src="https://github.com/user-attachments/assets/ae695af2-3451-4a44-8c19-68b53f40ab49" />
 
 
 ## Analyst Investigation
+
+## False Positives
 
 ## Limitations
