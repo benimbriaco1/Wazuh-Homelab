@@ -50,12 +50,14 @@ From there, I can make a detection based on the addition of suspicious cron jobs
   </rule>
 </group>
 ```
-I used: https://documentation.wazuh.com/current/user-manual/capabilities/malware-detection/fim-threat-detection-rules.html as a reference. The rule above matches id 550 (integrity checksum changed) relating to a file in the /var/spool/cron/crontabs/ directory, with changed content containing signals such as "ssh" and "echo". \&gt; is used to display ">" in XML, so two of them together looks for the ">>" string which can be used for appending.  
+I used: https://documentation.wazuh.com/current/user-manual/capabilities/malware-detection/fim-threat-detection-rules.html as a reference. The rule above matches id 550 (integrity checksum changed) relating to a file in the /var/spool/cron/crontabs/ directory, with changed content containing signals such as "ssh" and "echo". \&gt; is used to display ">" in XML, so two of them together looks for the ">>" string which can be used for appending. Rule firing:  
 <img width="3438" height="72" alt="image" src="https://github.com/user-attachments/assets/ae695af2-3451-4a44-8c19-68b53f40ab49" />
 
-
 ## Analyst Investigation
+If an analyst were to receive this alert, they should investigate by examining which user's crontab was changed, and what content was modified. If the crontab modification is determined to be unauthorized/malicious, the analyst should investigate what the crontab modification tries to accomplish and whether is was successful or not. The compromised host should be disconnected from any networks and the crontab file reverted/wiped.
 
 ## False Positives
+System administrators commonly use cronjobs to run scripts related to diagnostics, backups, and more. Strings like "echo" and ".sh" have the potential to generate many false positive alerts. Key words/signals used in the detection should be scoped to match what is unusual in a specific environment. 
 
 ## Limitations
+This detection rule focuses specifically on one crontab file and command line matching. Attackers may achieve persistence/execution using a different crontab file, or they may attempt to evade detection by encoding crontab entries. This rule can be improved by focusing on behavior such as cron/crond spawning suspicious child processes.
