@@ -12,8 +12,13 @@ Trying to fix the problem, John presses Windows Key + R which opens the Run dial
 Executions in the Run dialog box are logged in the Windows Registry under HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU. Example:
 <img width="1418" height="234" alt="image" src="https://github.com/user-attachments/assets/ce21d5f6-8f71-4293-b698-719f6d9bf96a" />  
 
-To detect this attack technique, you need to configure file integrity monitoring on the local Wazuh agent file: C:\Program Files (x86)\ossec-agent\ossec.conf to scan the RunMRU registry key:  
-<img width="1734" height="106" alt="image" src="https://github.com/user-attachments/assets/c46e529e-2f40-4a93-a6ed-9f76e1cb5b3c" />
+To detect this attack technique, Sysmon Event ID 13 can be used. I installed Sysmon and configured it with the following XML file:  
+<img width="1608" height="926" alt="image" src="https://github.com/user-attachments/assets/8abbe76a-7d72-4054-9f16-7bd1e50fe789" />  
+This configuration ensures Sysmon logs nothing except for registry events pertaining to the RunMRU key. It was configured this way due to the high volume of logs Sysmon generates. Now commands issued in the Run dialog box are logged in Windows Event Viewer:  
+<img width="840" height="210" alt="image" src="https://github.com/user-attachments/assets/4a5757de-b0ba-4f92-90c8-762d256df7f9" />  
+
+The agent configuration file, C:\Program Files (x86)\ossec-agent\ossec.conf, then needs to be updated to gather the Sysmon event channel:  
+<img width="1132" height="206" alt="image" src="https://github.com/user-attachments/assets/4177b262-3112-439a-8306-570048bf9c9d" />
 
 
 
