@@ -45,8 +45,10 @@ The detection rule catches it:
 <img width="1692" height="690" alt="image" src="https://github.com/user-attachments/assets/f7e35a24-9223-445b-9849-f07893ca82f7" />
 
 ## Analyst Investigation
-
+If an analyst receives an alert regarding the above detection rule firing, they should investigate what was ran by powershell or command prompt. They should looks for suspicious commands such as reaching out to the internet with Invoke-WebRequest, or obfuscation with -enc (-EncodedCommand). If the command executed by the user is determined to be malicious, isolate the compromised host, gather any evidence of what the payload might have done, and wipe the file system to get rid of any lingering malware.
 
 ## False Positives
+While a normal user would rarely be expected to use powershell or command prompt within the run dialog box, this rule could generate false positives for developers or IT personnel troubleshooting. 
 
 ## Limitations
+This rule only detects execution via powershell or cmd, but there are other ways for attacker's can run their payload, such as via mshta.exe. In addition, ClickFix variants have been developed which prompt user's to execute code in areas other than the run dialog box, such as through the file explorer address bar or directly into a terminal.
