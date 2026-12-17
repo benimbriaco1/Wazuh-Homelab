@@ -54,7 +54,7 @@ And then add the following detection rules to /var/ossec/etc/rules/local_rules.x
 ```
 A note about the thresholds: ufw rate limits its logging when verbosity is set to low. Meaning, 1000 failed connections could show up as just 10 logs. That is why the threshold is only 6. You can increase verbosity but that can also consequentially dramatically increase log volume from ufw.log.
 
-The first rule is a base rule to log failed network connections. The second rule builds off of that by looking for 10+ failed network connections within 5 seconds from the same source ip address. It is mapped to Mitre's [Active Scanning](https://attack.mitre.org/techniques/T1595/) technique. 
+The first rule is a base rule to log failed network connections. The second rule builds off of that by looking for 10+ failed network connections within 5 seconds from the same source ip address. It is mapped to MITRE's [Active Scanning](https://attack.mitre.org/techniques/T1595/) technique. 
 
 Now when an Nmap scan is ran the detection rule catches it:  
 <img width="1656" height="1462" alt="image" src="https://github.com/user-attachments/assets/2dde7b61-9433-4f22-9dff-9b80b07c8ecb" />
