@@ -59,7 +59,7 @@ Now when the attack is repeated, the detection rule fires:
 <img width="3438" height="72" alt="image" src="https://github.com/user-attachments/assets/ae695af2-3451-4a44-8c19-68b53f40ab49" />
 
 ## Analyst Investigation
-If an analyst were to receive this alert, they should investigate by examining which user's crontab was changed, and what content was modified. If the crontab modification is determined to be unauthorized/malicious, the analyst should investigate what the crontab modification tries to accomplish and whether is was successful or not. The compromised host should be disconnected from any networks and the crontab file reverted/wiped.
+If an analyst were to receive an alert from this detection rule, they should investigate by examining which user's crontab was changed, and what content was modified. If the crontab modification is determined to be unauthorized/malicious, the analyst should investigate what the crontab modification tries to accomplish and whether is was successful or not. The compromised host should be disconnected from any networks and the crontab file reverted/wiped.
 
 ## False Positives
 System administrators commonly use cronjobs to run scripts related to diagnostics, backups, and more. Strings like "echo" and ".sh" have the potential to generate many false positive alerts. Key words/signals used in the detection should be scoped to match what is unusual in a specific environment. 
