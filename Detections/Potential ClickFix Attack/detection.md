@@ -35,7 +35,7 @@ The Wazuh rule to detect this activity is:
 </group>
 ```
 
-This detection rule uses rule id=61615 as the parent sid, which is Wazuh's built in rule for Sysmon event id 13 events, with a default alert level of 0. This rule looks at the RunmMRU key and matches if the win.eventdata.details field, which contains the data section of registry values, contains either powershell.exe or cmd.exe. This signals the user could have potentially been tricked into passing an attacker-supplied payload into the run dialog box. It is mapped to Mitre's sub technique of [malicious copy and paste](https://attack.mitre.org/techniques/T1204/004/).  
+This detection rule uses rule id=61615 as the parent sid, which is Wazuh's built in rule for Sysmon event id 13 events, with a default alert level of 0. This rule looks at the RunmMRU key and matches if the win.eventdata.details field, which contains the data section of registry values, contains either powershell.exe or cmd.exe. This signals the user could have potentially been tricked into passing an attacker-supplied payload into the run dialog box. It is mapped to Mitre's sub-technique of [malicious copy and paste](https://attack.mitre.org/techniques/T1204/004/).  
 
 Now when a user runs something like this:  
 <img width="400" height="250" alt="image" src="https://github.com/user-attachments/assets/41f64558-5910-446a-8ff3-02fc3701c534" />
