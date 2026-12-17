@@ -29,6 +29,11 @@ This detection looks for the following privileged group modification event IDs:
 4756: A member was added to a security-enabled universal group.  
 It matches if any of the above Event IDs fire within 10 minutes of rule id=60109 which is new account created (event ID 4720). It is mapped to MITRE's sub-technique of [Additional Local or Domain Groups](https://attack.mitre.org/techniques/T1098/007/). It does not fire when a user is added to the built-in user group, SID=S-1-5-32-545. Rule id 60113 is a baseline level 0 alert in Wazuh for Windows Security group modifications.
 
+Now when the same attack is performed, the detection rule fires:  
+<img width="3434" height="72" alt="image" src="https://github.com/user-attachments/assets/b75be3c2-483d-40df-92b9-a0caac983c5f" />  
+<img width="1652" height="254" alt="image" src="https://github.com/user-attachments/assets/25de54fd-47dd-4acf-aa4a-f723478689eb" />  
+
+
 ## Analyst Investigation
 If an analyst were to receive an alert resulting from the detection rule above, they should investigate who performed the operation, and what account was elevated. If the account elevated does not appear authorized/expected, the analyst should work to disable and remove the added account, and investigate the user who performed the action for potential compromise.
 
