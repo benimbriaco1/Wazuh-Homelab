@@ -82,4 +82,4 @@ If an analyst were to see this alert (rule ID 100004, 100003 is not suspicious o
 Potential false positives include authorized admins/tools enumerating services or high privileged users who have access to many services within an organization.
 
 ## Limitations  
-The thresholds on this rule are tailored to my environment. In a more realistic enterprise environment, the thresholds would be adjusted to something more along the lines of 25 requests in 5 minutes for instance. A different method of detecting kerberoasting attacks is looking for 4769 event IDs where the user tries to request legacy encryption methods like RC4 which are easier to crack .
+The thresholds on this rule are tailored to my environment. In a more realistic enterprise environment, the thresholds would be adjusted to something more along the lines of 25 requests in 5 minutes for instance. A different method of detecting kerberoasting attacks is looking for 4769 event IDs where the user tries to request legacy encryption methods like RC4 which are easier to crack.
