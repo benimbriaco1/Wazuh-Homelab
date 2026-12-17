@@ -15,13 +15,13 @@ For the purposes of my project, I didn't use the millions of passwords in rockyo
 <img width="1772" height="266" alt="image" src="https://github.com/user-attachments/assets/6cd84cd7-5a00-43bc-8da0-b08cb53c90c4" />
 
 ## Detection 
-Looking in Wazuh Dashboard > Threat Intelligence > Threat Hunting, I see that these SSH failures were logged:
+Looking in Wazuh Dashboard > Threat Intelligence > Threat Hunting, you can see that these SSH failures were logged:
 <img width="3436" height="1760" alt="image" src="https://github.com/user-attachments/assets/f860beba-e5bd-461d-b6a0-e76c21ad4fc7" />
 
-And looking in Wazuh Dashboard > Explore > Discover, I can see the event logs:
+And looking in Wazuh Dashboard > Explore > Discover, you can see the event logs:
 <img width="3386" height="1666" alt="image" src="https://github.com/user-attachments/assets/aaa13c8f-4668-4b91-a543-f74766b790ef" />
 
-To add my own detection rule for SSH brute force attacks, I added the following code to /var/ossec/etc/rules/local_rules.xml:
+To add a detection rule for SSH brute force attacks, add the following code to /var/ossec/etc/rules/local_rules.xml:
 
 ```
 <group name="local,sshd, authentication_failed">
@@ -35,7 +35,8 @@ To add my own detection rule for SSH brute force attacks, I added the following 
   </rule>
 </group>
 ```
-This rule is set to fire when 10 SSH authentication failures occur from the same IP address within 60 seconds. It is built off of event's matching rule id 5760 (Wazuh's built in SSH authentication failure rule), and is mapped to Credential Access technique T1110.001: Brute force: password guessing. It overwrites the 5763 built in SSH brute force detection, with our own implementation. Without overwriting 5763, only the built in rule was firing and not my custom detection. The overwriting is done via the "overwrite = yes" flag. 
+
+This rule is set to fire when 10 SSH authentication failures occur from the same IP address within 60 seconds. It is built off of event's matching rule id 5760 (Wazuh's built in SSH authentication failure rule), and is mapped to MITRE's sub-technique [Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/). It overwrites the 5763 built in SSH brute force detection, with my own implementation. Without overwriting 5763, only the built in rule was firing and not my custom detection. The overwriting is done via the "overwrite = yes" parameter. 
 
 Now when I launch the same attack from the Kali box, I can see my alert fire:
 <img width="2164" height="450" alt="image" src="https://github.com/user-attachments/assets/352715af-3de4-47ce-b829-63dd87e716f4" />
@@ -45,11 +46,11 @@ Now when I launch the same attack from the Kali box, I can see my alert fire:
 
 ## Analyst Investigation
 
-If an analyst were to receive this alert, they should triage by determining if they recognize the source IP the attempts came from. If they don't, they should confirm no attempts were successful and block the source IP from further inbound connections. If any authentication attempts were successful, the victim's device should be immediately isolated from the network, credentials should be reset, and further investigation should be conducted (looking for persistence mechanisms, AV scan, etc)
+If an analyst were to receive an alert based on the detection rule above, they should triage by determining if they recognize the source IP the attempts came from. If they don't, they should confirm no attempts were successful and block the source IP from further inbound connections. If any authentication attempts were successful, the victim's device should be immediately isolated from the network, credentials should be reset, and further investigation should be conducted (looking for persistence mechanisms, AV scan, etc)
 
 ## False Positives
 
-Authorized pentests, scripts with expired credentials, different users behind one NAT IP
+Authorized pentests, scripts with expired credentials, and different users behind one NAT IP could cause potential false positive alerts
 
 ## Limitations
 
