@@ -1,11 +1,9 @@
 ## Attack Description
-
 In a normal Kerberos flow, a user is granted a Ticket Granting Ticket (TGT) from the Key Distribution Center (KDC). When a user wishes to access a specific service, they present their TGT to the Ticket Granting Service (TGS), which in response hands back a service ticket. The service ticket that is issued is encrypted with the password hash of the target service account, that way when the service ticket is presented to the service itself, it can use its own password hash to decrypt the service ticket and verify you are able to access the service.
 
-Kerberoasting refers to Attackers abusing this functionality by, after initial access to an AD domain, requesting service tickets and then attempting to crack the associated password hashes offline. If successful, attackers uncover the plaintext password of a service account and may be able to login to that account. This means they can impersonate a service account and operate at the level of privilege granted to that account.
+Kerberoasting refers to attackers abusing this functionality by, after initial access to an AD domain, requesting service tickets and then attempting to crack the associated password hashes offline. If successful, attackers uncover the plaintext password of a service account and may be able to login to that account. This means they can impersonate a service account and operate at the level of privilege granted to that account.
 
 ## Attack Scenario
-
 To simulate this attack, I first created 3 accounts on my Windows Server 2025 VM that could be tied to Service Principal Names later, which are unique identifiers used to locate where a specific service runs and who runs it in a network. I created 3 different accounts with:
 `New-ADUser -Name "<account_name>" -AccountPassword (ConvertTo-SecureString "<password>" -AsPlainText -Force) -Enabled $true`
 
@@ -24,7 +22,7 @@ Then I created a low privilege local user to prove this attack can be carried ou
 Now on the attacking box, kali linux, I can see these same SPNs with the credentials of the local user created earlier
 <img width="2056" height="580" alt="image" src="https://github.com/user-attachments/assets/14078117-7ccc-4952-98bd-77528a1e1be8" />
 
-In order to simulate requesting tickets from these accounts, I used impacket-GetUserSPNs with the -request parameter to request tickets from all service accounts in the target AD domain. The main error I was encountering during this process was an unsupported encryption type error being thrown, which I fixed by specifying -no-rc4, so that impacket wouldn't try to request a service ticket encrypted with rc4. Windows was likely rejecting that request because rc4 has been deemed outdated and insecure. However, it is very important to note that a lot of kerberoasting attacks happen with the attacker requesting rc4 tickets  
+In order to simulate requesting tickets from these accounts, I used impacket-GetUserSPNs with the -request parameter to request tickets from all service accounts in the target AD domain. The main error I was encountering during this process was an unsupported encryption type error being thrown, which I fixed by specifying -no-rc4, so that impacket wouldn't try to request a service ticket encrypted with rc4. Windows was likely rejecting that request because rc4 has been deemed outdated and insecure. However, it is very important to note that a lot of kerberoasting attacks happen with the attacker requesting rc4 tickets.  
 <img width="2556" height="1542" alt="image" src="https://github.com/user-attachments/assets/e71954c6-9b16-468e-823e-da3e0467bcd5" />   
 
 And because these service tickets are encrypted with the password of the service account, after obtaining the ticket an attacker can then try to obtain the plaintext passwords. To demonstrate this, I performed a dictionary attack with hashcat using a text file containing the password for the service accounts via `hashcat -m 19700 -a 0 /hash1.txt /test_password_list.txt` where hash1.txt was the output of impacket-GetUSerSPNs -request, and test_password_list was a text file containing the correct password.  
@@ -78,7 +76,7 @@ If an analyst were to see this alert (rule ID 100004, 100003 is not suspicious o
 
 ## False Positives  
 
-Potential false positives include authorized admins/tools enumerating services or high privileged users who have access to many services within an organization
+Potential false positives include authorized admins/tools enumerating services or high privileged users who have access to many services within an organization.
 
 ## Limitations  
-The thresholds on this rule are tailored to my environment. In a more realistic enterprise environment, the thresholds would be adjusted to something more along the lines of 25 requests in 5 minutes for instance. A different method of detecting kerberoasting attacks is looking for 4769 event IDs where the user tries to request legacy encryption methods like RC4 which are easier to crack 
+The thresholds on this rule are tailored to my environment. In a more realistic enterprise environment, the thresholds would be adjusted to something more along the lines of 25 requests in 5 minutes for instance. A different method of detecting kerberoasting attacks is looking for 4769 event IDs where the user tries to request legacy encryption methods like RC4 which are easier to crack .
