@@ -1,5 +1,5 @@
 ## Attack Description
-On Linux systems, there is a daemon known as cron which is used to run periodic scheduled tasks known as cron jobs. Crontabs, short for cron tables, are the files where cron jobs are stored. Attackers who have write access to a system's crontab files can abuse their functionality by inserting their own cron jobs or modifying existing ones. This attack allows attackers to accomplish a variety of goals, such as persistence/execution (routinely executing an attacker's payload, C2 callbacks, reverse shells etc) and privilege escalation (modifying cron tabs which are executed by high privileged accounts)
+On Linux systems, there is a daemon known as cron which is used to run periodic scheduled tasks known as cron jobs. Crontabs, short for cron tables, are the files where cron jobs are stored. Attackers who have write access to a system's crontab files can abuse their functionality by inserting their own cron jobs or modifying existing ones. This attack allows attackers to accomplish a variety of goals, such as persistence/execution (routinely executing an attacker's payload, C2 callbacks, reverse shells etc) and privilege escalation (modifying cron tabs which are executed by high privileged accounts).
 
 **Crontab files (for Ubuntu):**   
 `/var/spool/cron/crontabs/<username>`    - contains user-specific crontab file (managed via crontab -e)  
@@ -21,7 +21,7 @@ Which does:
 An example malicious script would be:  
 <img width="1650" height="136" alt="image" src="https://github.com/user-attachments/assets/7f2aee3f-8e38-4491-9dba-3e3ee14338e1" />  
 
-This script lists all existing cronjobs for the user with -l (and suppresses error output) to standard output, then it prints the new malicious cronjob to standard output as well, and the combination of both is passed as standard input to 'crontab -' to create the new the crontab file for the user. 'crontab -' overwrites the existing crontab file for the current user completely, so using crontab -l before adding the new cronjob allowed me to just append the new cronjob and raise less suspicion. The resulting cronjob file looks like:   
+This script lists all existing cronjobs for the user with -l (and suppresses error output) to standard output, then it prints the new malicious cronjob to standard output as well, and the combination of both is passed as standard input to 'crontab -' to create the new the crontab file for the user. 'crontab -' overwrites the existing crontab file for the current user completely, so using crontab -l before adding the new cronjob allows an attacker to append the new cronjob with less suspicion. The resulting cronjob file looks like:   
 <img width="1592" height="314" alt="image" src="https://github.com/user-attachments/assets/01843e0f-215f-4dc8-a210-3123cc2ed87e" />  
 
 As for the actual cronjob itself, it runs every minute (denoted by 5 *) to add the public key of the Kali linux box into the target linux host's authorized_keys file:
@@ -31,7 +31,7 @@ Now when I try to ssh from the kali linux VM into the target linux VM, it succee
 <img width="864" height="428" alt="image" src="https://github.com/user-attachments/assets/60043a02-9a8a-4bbe-9ac2-64aac540cb4e" />
 
 ## Detection  
-To detect this activity, I first set edited the local Wazuh agent configuration in /var/ossec/etc/ossec.conf to configure file integrity monitoring (FIM) for the /var/spool/cron/crontabs/ directory via:  
+To detect this activity, you need to edit the local Wazuh agent configuration in /var/ossec/etc/ossec.conf to configure file integrity monitoring (FIM) for the /var/spool/cron/crontabs/ directory via:  
 <img width="1270" height="228" alt="image" src="https://github.com/user-attachments/assets/35d32c79-0ee7-4434-b87a-45e1a8075914" />  
 
 And after that, alerts start to show in the Wazuh dahsboard
@@ -39,7 +39,7 @@ And after that, alerts start to show in the Wazuh dahsboard
 <img width="1672" height="266" alt="image" src="https://github.com/user-attachments/assets/60bb4f95-a0e5-4be2-966b-9dac2997cf1b" />
 
 
-From there, I can make a detection based on the addition of suspicious cron jobs to the /var/spool/cron/crontabs/<username> directory:  
+From there, you can add a detection based on the addition of suspicious cron jobs to the /var/spool/cron/crontabs/<username> directory:  
 ```
 <group name="syscheck, ossec, syscheck_entry_modified">
   <rule id="100005" level="11">
@@ -47,10 +47,15 @@ From there, I can make a detection based on the addition of suspicious cron jobs
     <field name="file" type="pcre2">^/var/spool/cron/crontabs/.+</field>
     <field name="changed_content" type="pcre2">(echo|ssh|&gt;&gt;|tmp|\.sh)</field>
     <description>Ben - Crontab file: $(file) altered.</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
   </rule>
 </group>
 ```
-I used: https://documentation.wazuh.com/current/user-manual/capabilities/malware-detection/fim-threat-detection-rules.html as a reference. The rule above matches id 550 (integrity checksum changed) relating to a file in the /var/spool/cron/crontabs/ directory, with changed content containing signals such as "ssh" and "echo". \&gt; is used to display ">" in XML, so two of them together looks for the ">>" string which can be used for appending. Rule firing:  
+I used: https://documentation.wazuh.com/current/user-manual/capabilities/malware-detection/fim-threat-detection-rules.html as a reference. The rule above matches id 550 (integrity checksum changed) relating to a file in the /var/spool/cron/crontabs/ directory, with changed content containing signals such as "ssh" and "echo". \&gt; is used to display ">" in XML, so two of them together looks for the ">>" string which can be used for appending. This detection rule is mapped to MITRE's sub technique of [Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/003/) . 
+
+Now when the attack is repeated, the detection rule fires:  
 <img width="3438" height="72" alt="image" src="https://github.com/user-attachments/assets/ae695af2-3451-4a44-8c19-68b53f40ab49" />
 
 ## Analyst Investigation
