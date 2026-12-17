@@ -1,5 +1,5 @@
 ## Attack Description
-If an attacker conducts a successful brute force attack, they are rewarded with a set of credentials which can subsequently be used as a means of initial access. This detection scenario is a continuation of [SSH Brute Force](https://github.com/benimbriaco1/Wazuh-Homelab/blob/main/Detections/SSH%20Brute%20Force/Detection.md)
+If an attacker conducts a successful brute force attack, they are rewarded with a set of credentials which can subsequently be used as a means of initial access. This detection scenario is a continuation of [SSH Brute Force](https://github.com/benimbriaco1/Wazuh-Homelab/blob/main/Detections/SSH%20Brute%20Force/Detection.md).
 
 ## Attack Scenario
 An attacker has prepared a wordlist to use for an SSH brute force attack against a linux host. They conduct the attack using hydra:  
