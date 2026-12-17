@@ -40,7 +40,7 @@ Something important I learned when creating this detection: in Wazuh, when you l
 
 ## Analyst Investigation
 
-If an analyst were to receive this alert, they should first identify whether the created user is expected, and/or if it was created by an expected user (ex: IT admin). If the new user created seems suspicious, this should be escalated and the account should be promptly disabled and deleted (after evidence is gathered), with commands like `Remove-LocalUser <username>`. The creating account should also be investigated to ensure it has not been compromised and used to establish persistence for the attacker. 
+If an analyst were to receive an alert from the detection rule above, they should first identify whether the created user is expected, and/or if it was created by an expected user (ex: IT admin). If the new user created seems suspicious, this should be escalated and the account should be promptly disabled and deleted (after evidence is gathered), with commands like `Remove-LocalUser <username>`. The creating account should also be investigated to ensure it has not been compromised and used to establish persistence for the attacker. 
 
 ## False Positives
 
