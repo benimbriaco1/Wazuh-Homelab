@@ -29,8 +29,8 @@ To add my own detection rule, I appended this logic onto the /var/ossec/etc/rule
   </rule>
 </group>
 ```
-It searches for Windows Event IDs of 4720, and creates a description of what happened. This attack is mapped to T1136: Create Account. Specifically, sub-technique T1136.001: Local Account
-
+It searches for Windows Event IDs of 4720, and creates a description of what happened. This attack is mapped to MITRE's sub-technique of [Create Account: Local Account
+](https://attack.mitre.org/techniques/T1136/001/) 
 Now when a user is added on the Windows 11 host:
 <img width="912" height="428" alt="image" src="https://github.com/user-attachments/assets/6b5c5351-0390-4c32-a834-1c357c8e317a" />
 The rule catches this activity and notes in the description the acting user:
@@ -48,4 +48,4 @@ False positives include new hire onboarding and creation of legitimate accounts 
 
 ## Limitations
 
-A limitation of this detection is that it lacks correlation of any following events, such as a privileged group addition for privilege escalation and persistence. This could be implemented via if_sid =  60109 on a privileged group detection
+A limitation of this detection is that it lacks correlation of any following events, such as a privileged group addition for privilege escalation and persistence. This could be implemented via if_sid =  60109 on a privileged group detection. See [Privileged Group Modification](../Privileged%20Group%20Modification/detection.md)
