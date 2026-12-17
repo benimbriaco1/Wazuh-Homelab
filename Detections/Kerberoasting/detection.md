@@ -62,11 +62,14 @@ Explanation: this rule matches off of Wazuh rule ID 60103, which is the generic 
     <description>Ben - Multiple 4769 requests within 5 seconds from: $(win.eventdata.targetUserName)</description>
     <different_field>win.eventdata.serviceName</different_field>
     <same_field>win.eventdata.targetUserName</same_field>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
   </rule>
 </group>
 ```    
 
-Explanation: this rule matches off of the custom rule I built above, which is just service ticket requests for non machine or krbtgt accounts. It looks for at least 3 requests under 5 seconds, which is indicative of an attacker attempting to perform kerberoasting by requesting a high volume of service tickets in a short time, to give them different hashes to try and crack. The rule also ensures that 4769 requests were coming from the same user and for different services, in order to prevent false positives.
+Explanation: this rule matches off of the custom rule I built above, which is just service ticket requests for non machine or krbtgt accounts. It looks for at least 3 requests under 5 seconds, which is indicative of an attacker attempting to perform kerberoasting by requesting a high volume of service tickets in a short time, to give them different hashes to try and crack. The rule also ensures that 4769 requests were coming from the same user and for different services, in order to prevent false positives. The rule is mapped to MITRE's sub-technique of [Steal or Forge Kerberos Tickets: Kerberoasting](https://attack.mitre.org/techniques/T1558/003/).
 
 Now when I rerun the attack with impacket-GetUserSPNs -request, my alerts fire:  
 <img width="3402" height="1136" alt="image" src="https://github.com/user-attachments/assets/4de17ece-9417-4d5c-94cf-09c41a4268b8" />
